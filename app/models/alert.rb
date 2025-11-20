@@ -1,6 +1,7 @@
 class Alert < ApplicationRecord
   belongs_to :park
 
+  validates :nps_id, presence: true, uniqueness: true
   validates :park_code, presence: true
   validates :title, presence: true
   validates :category, presence: true

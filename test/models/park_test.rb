@@ -40,11 +40,11 @@ class ParkTest < ActiveSupport::TestCase
       name: "Yosemite",
       full_name: "Yosemite National Park",
       states: "CA",
-      properties: { activities: ["hiking", "camping"], images: [{ url: "test.jpg" }] }
+      properties: { activities: [ "hiking", "camping" ], images: [ { url: "test.jpg" } ] }
     )
 
-    assert_equal ["hiking", "camping"], park.properties["activities"]
-    assert_equal [{ "url" => "test.jpg" }], park.properties["images"]
+    assert_equal [ "hiking", "camping" ], park.properties["activities"]
+    assert_equal [ { "url" => "test.jpg" } ], park.properties["images"]
   end
 
   test "should have many alerts" do
@@ -56,6 +56,7 @@ class ParkTest < ActiveSupport::TestCase
     )
 
     alert = park.alerts.create!(
+      nps_id: "test-alert-id",
       park_code: "yose",
       title: "Test Alert",
       category: "Information"
@@ -74,6 +75,7 @@ class ParkTest < ActiveSupport::TestCase
     )
 
     park.alerts.create!(
+      nps_id: "test-alert-destroy-id",
       park_code: "yose",
       title: "Test Alert",
       category: "Information"

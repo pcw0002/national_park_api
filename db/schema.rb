@@ -10,12 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_11_19_055007) do
+ActiveRecord::Schema[8.1].define(version: 2025_11_20_023806) do
   create_table "alerts", force: :cascade do |t|
     t.string "category"
     t.datetime "created_at", null: false
     t.text "description"
     t.datetime "last_indexed_date"
+    t.string "nps_id"
     t.string "park_code"
     t.integer "park_id", null: false
     t.json "properties"
@@ -24,6 +25,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_19_055007) do
     t.string "url"
     t.index ["category"], name: "index_alerts_on_category"
     t.index ["last_indexed_date"], name: "index_alerts_on_last_indexed_date"
+    t.index ["nps_id"], name: "index_alerts_on_nps_id", unique: true
     t.index ["park_code"], name: "index_alerts_on_park_code"
     t.index ["park_id"], name: "index_alerts_on_park_id"
   end
