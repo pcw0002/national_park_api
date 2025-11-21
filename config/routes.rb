@@ -5,6 +5,21 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # API Documentation
+  get "docs" => "docs#index", as: :api_docs
+  get "openapi.yaml" => "docs#openapi", as: :openapi_spec
+
+  # API v1 routes
+  namespace :api do
+    namespace :v1 do
+      # Parks endpoints
+      resources :parks, only: [ :index, :show ], param: :code do
+        # Nested alerts endpoint for a specific park
+        resources :alerts, only: [ :index ]
+      end
+    end
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end
