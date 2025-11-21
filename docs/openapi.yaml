@@ -1,0 +1,427 @@
+openapi: 3.1.0
+info:
+  title: National Parks API
+  version: 1.0.0
+  description: |
+    REST API for accessing National Park Service data including parks and alerts.
+
+    ## Features
+    - Paginated park listings with state filtering
+    - Detailed park information
+    - Active park alerts (last 30 days)
+
+    ## Data Source
+    Data is sourced from the [National Park Service API](https://www.nps.gov/subjects/developer/api-documentation.htm)
+
+  contact:
+    name: API Support
+    url: https://github.com/your-org/national-parks-api
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server (update with actual URL)
+
+tags:
+  - name: Parks
+    description: National park information and search
+  - name: Alerts
+    description: Park alerts and notifications
+
+paths:
+  /api/v1/parks:
+    get:
+      tags:
+        - Parks
+      summary: List all parks
+      description: |
+        Retrieve a paginated list of national parks. Supports filtering by state code.
+        Returns 20 parks per page by default.
+      operationId: listParks
+      parameters:
+        - name: state
+          in: query
+          description: Filter parks by two-letter state code (e.g., CA, NY, TX)
+          required: false
+          schema:
+            type: string
+            pattern: '^[A-Z]{2}$'
+            example: CA
+        - name: page
+          in: query
+          description: Page number for pagination
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: limit
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+      responses:
+        '200':
+          description: Successful response with paginated parks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Park'
+                  pagy:
+                    $ref: '#/components/schemas/PaginationMeta'
+              examples:
+                allParks:
+                  summary: All parks (first page)
+                  value:
+                    data:
+                      - id: 1
+                        code: abli
+                        name: Abraham Lincoln Birthplace
+                        full_name: Abraham Lincoln Birthplace National Historical Park
+                        states: KY
+                        designation: National Historical Park
+                        latitude: "37.585866"
+                        longitude: "-85.673305"
+                        description: For over a century people from around the world have come to rural Central Kentucky...
+                        established_date: null
+                        properties:
+                          activities: []
+                          topics: []
+                    pagy:
+                      page: 1
+                      count: 474
+                      items: 20
+                      pages: 24
+                californiaParks:
+                  summary: California parks
+                  value:
+                    data:
+                      - id: 10
+                        code: alca
+                        name: Alcatraz Island
+                        full_name: Alcatraz Island
+                        states: CA
+                        designation: ""
+                        latitude: "37.826762"
+                        longitude: "-122.423021"
+                        description: Alcatraz reveals stories of American incarceration...
+                    pagy:
+                      page: 1
+                      count: 34
+                      items: 20
+                      pages: 2
+
+  /api/v1/parks/{code}:
+    get:
+      tags:
+        - Parks
+      summary: Get park by code
+      description: |
+        Retrieve detailed information for a single park using its unique code identifier.
+
+        Common park codes:
+        - `yose` - Yosemite National Park
+        - `grca` - Grand Canyon National Park
+        - `yell` - Yellowstone National Park
+        - `zion` - Zion National Park
+      operationId: getParkByCode
+      parameters:
+        - name: code
+          in: path
+          description: Unique park code identifier
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z]{4}$'
+            example: yose
+      responses:
+        '200':
+          description: Successful response with park details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Park'
+              examples:
+                yosemite:
+                  summary: Yosemite National Park
+                  value:
+                    data:
+                      id: 471
+                      code: yose
+                      name: Yosemite
+                      full_name: Yosemite National Park
+                      states: CA
+                      designation: National Park
+                      latitude: "37.848833"
+                      longitude: "-119.557187"
+                      description: Not just a great valley, but a shrine to human foresight...
+                      established_date: null
+                      properties:
+                        activities: []
+                        topics: []
+                        addresses: []
+        '404':
+          description: Park not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Park not found
+                code: invalid
+
+  /api/v1/parks/{park_code}/alerts:
+    get:
+      tags:
+        - Alerts
+      summary: Get alerts for a park
+      description: |
+        Retrieve active alerts for a specific park. Only returns alerts that have been
+        indexed within the last 30 days.
+
+        Alert categories include:
+        - Park Closure
+        - Caution
+        - Information
+        - Danger
+      operationId: getParkAlerts
+      parameters:
+        - name: park_code
+          in: path
+          description: Unique park code identifier
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z]{4}$'
+            example: yose
+      responses:
+        '200':
+          description: Successful response with park alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+                  meta:
+                    type: object
+                    properties:
+                      park_code:
+                        type: string
+                        example: yose
+                      park_name:
+                        type: string
+                        example: Yosemite
+                      total_active_alerts:
+                        type: integer
+                        example: 2
+              examples:
+                yosemiteAlerts:
+                  summary: Yosemite alerts
+                  value:
+                    data:
+                      - id: 688
+                        park_id: 471
+                        park_code: yose
+                        title: Vernal and Nevada Falls trail closures
+                        category: Park Closure
+                        url: https://www.nps.gov#wilderness
+                        description: Blasting for trail repair on the John Muir Trail...
+                        last_indexed_date: "2025-11-17T00:00:00.000Z"
+                        properties:
+                          related_road_events: []
+                        nps_id: FFE42F8E-C3CC-4C0C-9A05-3768A1F7A47A
+                    meta:
+                      park_code: yose
+                      park_name: Yosemite
+                      total_active_alerts: 2
+        '404':
+          description: Park not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Park not found
+                code: invalid
+
+components:
+  schemas:
+    Park:
+      type: object
+      description: National park information
+      properties:
+        id:
+          type: integer
+          description: Internal database ID
+          example: 471
+        code:
+          type: string
+          description: Unique 4-letter park code
+          pattern: '^[a-z]{4}$'
+          example: yose
+        name:
+          type: string
+          description: Short park name
+          example: Yosemite
+        full_name:
+          type: string
+          description: Full official park name
+          example: Yosemite National Park
+        states:
+          type: string
+          description: Comma-separated state codes where park is located
+          example: CA
+        designation:
+          type: string
+          description: Park designation type
+          example: National Park
+        latitude:
+          type: string
+          nullable: true
+          description: Park latitude coordinate
+          example: "37.848833"
+        longitude:
+          type: string
+          nullable: true
+          description: Park longitude coordinate
+          example: "-119.557187"
+        description:
+          type: string
+          description: Park description
+          example: Not just a great valley, but a shrine to human foresight...
+        established_date:
+          type: string
+          format: date
+          nullable: true
+          description: Date park was established
+        properties:
+          type: object
+          description: Additional park properties (activities, fees, operating hours, etc.)
+          additionalProperties: true
+      required:
+        - id
+        - code
+        - name
+        - full_name
+        - states
+
+    Alert:
+      type: object
+      description: Park alert or notification
+      properties:
+        id:
+          type: integer
+          description: Internal database ID
+          example: 688
+        park_id:
+          type: integer
+          description: Associated park database ID
+          example: 471
+        park_code:
+          type: string
+          description: Associated park code
+          example: yose
+        nps_id:
+          type: string
+          description: NPS API unique identifier for this alert
+          example: FFE42F8E-C3CC-4C0C-9A05-3768A1F7A47A
+        title:
+          type: string
+          description: Alert title
+          example: Vernal and Nevada Falls trail closures
+        category:
+          type: string
+          description: Alert category
+          enum:
+            - Park Closure
+            - Caution
+            - Information
+            - Danger
+          example: Park Closure
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: URL with more information
+          example: https://www.nps.gov/yose/planyourvisit/wroads.htm
+        description:
+          type: string
+          description: Detailed alert description
+          example: Blasting for trail repair on the John Muir Trail...
+        last_indexed_date:
+          type: string
+          format: date-time
+          description: When this alert was last updated/indexed
+          example: "2025-11-17T00:00:00.000Z"
+        properties:
+          type: object
+          description: Additional alert properties
+          additionalProperties: true
+      required:
+        - id
+        - park_code
+        - nps_id
+        - title
+        - category
+
+    PaginationMeta:
+      type: object
+      description: Pagination metadata from Pagy gem
+      properties:
+        page:
+          type: integer
+          description: Current page number
+          example: 1
+        count:
+          type: integer
+          description: Total number of items
+          example: 474
+        items:
+          type: integer
+          description: Number of items per page
+          example: 20
+        pages:
+          type: integer
+          description: Total number of pages
+          example: 24
+      required:
+        - page
+        - count
+        - items
+        - pages
+
+    Error:
+      type: object
+      description: Error response
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Park not found
+        code:
+          type: string
+          description: Related identifier (e.g., park code)
+          example: invalid
+      required:
+        - error
