@@ -54,6 +54,8 @@ The documentation is served by a simple setup:
 | GET | `/api/v1/parks` | List all parks (paginated, supports `?state=CA` filter) |
 | GET | `/api/v1/parks/:code` | Get a specific park by its unique code |
 | GET | `/api/v1/parks/:park_code/alerts` | Get active alerts for a park (last 30 days) |
+| GET | `/api/v1/stats` | Quick statistics |
+| GET | `/api/v1/stats/detailed` | Comprehensive statistics with detailed breakdowns |
 
 ### Quick Examples
 
@@ -69,6 +71,12 @@ curl http://localhost:3000/api/v1/parks/yose
 
 # Get alerts for a park
 curl http://localhost:3000/api/v1/parks/yose/alerts
+
+# Get quick statistics
+curl http://localhost:3000/api/v1/stats
+
+# Get detailed statistics
+curl http://localhost:3000/api/v1/stats/detailed
 ```
 
 ## Maintaining the Documentation

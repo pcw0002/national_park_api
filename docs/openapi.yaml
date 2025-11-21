@@ -30,6 +30,8 @@ tags:
     description: National park information and search
   - name: Alerts
     description: Park alerts and notifications
+  - name: Statistics
+    description: Aggregate statistics and analytics
 
 paths:
   /api/v1/parks:
@@ -264,6 +266,220 @@ paths:
               example:
                 error: Park not found
                 code: invalid
+
+  /api/v1/stats:
+    get:
+      tags:
+        - Statistics
+      summary: Get quick statistics
+      description: |
+        Retrieve essential statistics about parks and alerts. Optimized for speed with minimal queries.
+
+        Returns:
+        - Overview counts (parks, alerts, active alerts)
+        - Top 5 states by park count
+        - Top 5 alert categories
+      operationId: getQuickStats
+      responses:
+        '200':
+          description: Successful response with quick statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      overview:
+                        type: object
+                        properties:
+                          total_parks:
+                            type: integer
+                            example: 474
+                          total_alerts:
+                            type: integer
+                            example: 628
+                          active_alerts:
+                            type: integer
+                            example: 158
+                          parks_with_active_alerts:
+                            type: integer
+                            example: 111
+                      top_states:
+                        type: array
+                        maxItems: 5
+                        items:
+                          type: object
+                          properties:
+                            state:
+                              type: string
+                              example: CA
+                            count:
+                              type: integer
+                              example: 34
+                      alert_categories:
+                        type: array
+                        maxItems: 5
+                        items:
+                          type: object
+                          properties:
+                            category:
+                              type: string
+                              example: Park Closure
+                            count:
+                              type: integer
+                              example: 72
+                  meta:
+                    type: object
+                    properties:
+                      generated_at:
+                        type: string
+                        format: date-time
+                        example: "2025-11-21T03:00:51Z"
+
+  /api/v1/stats/detailed:
+    get:
+      tags:
+        - Statistics
+      summary: Get detailed statistics
+      description: |
+        Retrieve comprehensive statistics with detailed breakdowns. More data-intensive than quick stats.
+
+        Returns:
+        - Extended overview (including inactive counts)
+        - Top 15 states + multi-state park count
+        - Alert analytics (categories, most alerted parks, recent activity)
+        - Parks by designation
+        - Data coverage metrics
+        - Computation time tracking
+      operationId: getDetailedStats
+      responses:
+        '200':
+          description: Successful response with detailed statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      overview:
+                        type: object
+                        properties:
+                          total_parks:
+                            type: integer
+                            example: 474
+                          total_alerts:
+                            type: integer
+                            example: 628
+                          active_alerts:
+                            type: integer
+                            example: 158
+                          inactive_alerts:
+                            type: integer
+                            example: 470
+                          parks_with_active_alerts:
+                            type: integer
+                            example: 111
+                          parks_without_alerts:
+                            type: integer
+                            example: 185
+                      geography:
+                        type: object
+                        properties:
+                          parks_by_state:
+                            type: array
+                            maxItems: 15
+                            items:
+                              type: object
+                              properties:
+                                state:
+                                  type: string
+                                  example: CA
+                                count:
+                                  type: integer
+                                  example: 34
+                          multi_state_parks:
+                            type: integer
+                            example: 62
+                      alerts:
+                        type: object
+                        properties:
+                          by_category:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                category:
+                                  type: string
+                                  example: Park Closure
+                                count:
+                                  type: integer
+                                  example: 72
+                          most_alerted_parks:
+                            type: array
+                            maxItems: 10
+                            items:
+                              type: object
+                              properties:
+                                park_code:
+                                  type: string
+                                  example: grca
+                                park_name:
+                                  type: string
+                                  example: Grand Canyon
+                                active_alerts:
+                                  type: integer
+                                  example: 4
+                          recent_activity:
+                            type: object
+                            properties:
+                              alerts_last_7_days:
+                                type: integer
+                                example: 12
+                              alerts_last_30_days:
+                                type: integer
+                                example: 158
+                      parks:
+                        type: object
+                        properties:
+                          by_designation:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                designation:
+                                  type: string
+                                  example: National Park
+                                count:
+                                  type: integer
+                                  example: 63
+                          data_coverage:
+                            type: object
+                            properties:
+                              with_coordinates:
+                                type: integer
+                                example: 474
+                              with_description:
+                                type: integer
+                                example: 474
+                              with_established_date:
+                                type: integer
+                                example: 0
+                  meta:
+                    type: object
+                    properties:
+                      generated_at:
+                        type: string
+                        format: date-time
+                        example: "2025-11-21T03:00:51Z"
+                      computation_time_ms:
+                        type: number
+                        format: float
+                        description: Time taken to compute statistics in milliseconds
+                        example: 6.93
 
 components:
   schemas:

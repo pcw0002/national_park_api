@@ -17,6 +17,10 @@ Rails.application.routes.draw do
         # Nested alerts endpoint for a specific park
         resources :alerts, only: [ :index ]
       end
+
+      # Statistics endpoints
+      get "stats", to: "stats#index"
+      get "stats/detailed", to: "stats#detailed"
     end
   end
 
